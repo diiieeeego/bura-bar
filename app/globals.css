@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #eff6ff;
+}
