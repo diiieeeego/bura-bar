@@ -120,7 +120,7 @@ export default function NavMenu() {
           {/* Header row */}
           <div className="flex items-center justify-between px-5 h-16 shrink-0">
             <span className="text-white text-xl font-bold tracking-tight">
-              Kaleb Menu
+              Bura Bar
             </span>
             <button
               onClick={close}

@@ -9,7 +9,7 @@ const geist = Geist({
 })
 
 export const metadata: Metadata = {
-  title: 'Kaleb',
+  title: 'Bura Bar | Brbinj, Dugi Otok',
   description: 'Snack meni',
 }
 
