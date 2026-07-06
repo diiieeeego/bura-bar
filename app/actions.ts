@@ -16,9 +16,16 @@ async function requireAuth() {
 
 export async function addCategory(name: string) {
   const supabase = await requireAuth()
+  const { data: last } = await supabase
+    .from('categories')
+    .select('sort_order')
+    .order('sort_order', { ascending: false })
+    .limit(1)
+    .single()
+  const nextOrder = (last?.sort_order ?? 0) + 1
   const { error } = await supabase
     .from('categories')
-    .insert({ name: name.trim() })
+    .insert({ name: name.trim(), sort_order: nextOrder })
   if (error) throw new Error(error.message)
   revalidatePath('/')
 }
@@ -60,6 +67,13 @@ export async function updateItem(formData: FormData) {
 export async function deleteItem(itemId: string) {
   const supabase = await requireAuth()
   const { error } = await supabase.from('items').delete().eq('id', itemId)
+  if (error) throw new Error(error.message)
+  revalidatePath('/')
+}
+
+export async function deleteCategory(categoryId: string) {
+  const supabase = await requireAuth()
+  const { error } = await supabase.from('categories').delete().eq('id', categoryId)
   if (error) throw new Error(error.message)
   revalidatePath('/')
 }

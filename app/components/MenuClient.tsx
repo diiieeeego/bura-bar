@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { deleteItem } from '../actions'
+import { deleteItem, deleteCategory } from '../actions'
 import type { Category, CategoryWithItems, MenuItem } from '../lib/types'
 import AddItemModal from './AddItemModal'
 import AddCategoryModal from './AddCategoryModal'
@@ -22,6 +22,7 @@ export default function MenuClient({
   const [showCategoryModal, setShowCategoryModal] = useState(false)
   const [editItem, setEditItem] = useState<MenuItem | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null)
   const [, startTransition] = useTransition()
   const router = useRouter()
 
@@ -45,9 +46,22 @@ export default function MenuClient({
     })
   }
 
-  const visibleCategories = categoriesWithItems.filter(
-    (c) => c.items.length > 0
-  )
+  const handleDeleteCategory = (category: CategoryWithItems) => {
+    const msg = category.items.length > 0
+      ? `Obriši kategoriju "${category.name}" i svih ${category.items.length} artikala u njoj?`
+      : `Obriši kategoriju "${category.name}"?`
+    if (!confirm(msg)) return
+    setDeletingCategoryId(category.id)
+    startTransition(async () => {
+      await deleteCategory(category.id)
+      router.refresh()
+      setDeletingCategoryId(null)
+    })
+  }
+
+  const visibleCategories = isAdmin
+    ? categoriesWithItems
+    : categoriesWithItems.filter((c) => c.items.length > 0)
 
   return (
     <div className="px-4 py-6 max-w-2xl mx-auto">
@@ -97,10 +111,21 @@ export default function MenuClient({
       ) : (
         <div className="flex flex-col gap-10">
           {visibleCategories.map((category) => (
-            <section key={category.id}>
-              <h2 className="text-blue-900 text-xl font-bold uppercase tracking-wider border-b-2 border-blue-200 pb-2 mb-4">
-                {category.name}
-              </h2>
+            <section key={category.id} className={deletingCategoryId === category.id ? 'opacity-40 pointer-events-none' : ''}>
+              <div className="flex items-center justify-between border-b-2 border-blue-200 pb-2 mb-4">
+                <h2 className="text-blue-900 text-xl font-bold uppercase tracking-wider">
+                  {category.name}
+                </h2>
+                {isAdmin && (
+                  <button
+                    onClick={() => handleDeleteCategory(category)}
+                    disabled={deletingCategoryId === category.id}
+                    className="text-red-400 hover:text-red-600 text-sm font-medium transition-colors disabled:opacity-40 ml-3 shrink-0"
+                  >
+                    Obriši kategoriju
+                  </button>
+                )}
+              </div>
               <div className="flex flex-col gap-3">
                 {category.items.map((item) => (
                   <div
